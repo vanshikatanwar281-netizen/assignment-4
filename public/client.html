@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Secure Connect Chat</title>
+</head>
+
+<body>
+    <h2>Secure Connect Chat</h2>
+
+    <input id="token" placeholder="Enter JWT token">
+    <button onclick="connectSocket()">Connect</button>
+
+    <br><br>
+
+    <input id="message" placeholder="Type a message">
+    <button onclick="sendMessage()">Send</button>
+
+    <ul id="messages"></ul>
+
+    <script src="/socket.io/socket.io.js"></script>
+
+    <script>
+        let socket;
+
+        function connectSocket() {
+            const token = document.getElementById("token").value;
+
+            socket = io({
+                auth: { token }
+            });
+
+            socket.on("connect", () => {
+                alert("Connected successfully!");
+            });
+
+            socket.on("chatMessage", (message) => {
+                const item = document.createElement("li");
+                item.textContent = message;
+                document.getElementById("messages").appendChild(item);
+            });
+
+            socket.on("connect_error", (error) => {
+                alert(error.message);
+            });
+        }
+
+        function sendMessage() {
+            const message = document.getElementById("message").value;
+
+            if (socket && socket.connected && message.trim()) {
+                socket.emit("chatMessage", message);
+                document.getElementById("message").value = "";
+            }
+        }
+    </script>
+</body>
+
+</html>
